@@ -23,6 +23,10 @@ def main() -> None:
     # open() on this VM leaves mode 0660, so set it readable explicitly.
     # Never chmod /output itself (EPERM as that user).
     os.chmod(entry, 0o644)
+    # Read-back: confirm what landed on disk is exactly the line (plus
+    # trailing newline), not a partial or empty write, before we exit.
+    with open(entry, "r", encoding="utf-8") as f:
+        assert f.read() == LINE + "\n", "entry.txt content mismatch after write"
 
 
 if __name__ == "__main__":
